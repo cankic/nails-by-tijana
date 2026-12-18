@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Zakazivanje Termina | Nails by Tijana</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #faf6f7;
+      --card: #ffffff;
+      --text: #2a2124;
+      --muted: #7a696f;
+      --border: #eadce0;
+      --primary: #c58b79;
+      --primary-hover: #ad7361;
+      --primary-soft: #fdf4f5;
+      --gold: #c9a66b;
+      --radius: 18px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Inter', sans-serif;
+    }
+
+    body {
+      background:
+        radial-gradient(circle at top, rgba(235, 198, 206, 0.35), transparent 55%),
+        var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      padding: 28px 16px 52px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 680px;
+    }
+
+    .salon-header {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+
+    .salon-logo {
+      width: 108px;
+      height: 108px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 3px solid var(--gold);
+      box-shadow: 0 10px 26px rgba(173, 115, 97, 0.18);
+      margin-bottom: 12px;
+      background: var(--primary-soft);
+    }
+
+    .salon-header h1 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 34px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      margin-bottom: 2px;
+    }
+
+    .salon-header p {
+      color: var(--muted);
+      font-size: 13px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 28px;
+      box-shadow: 0 12px 34px rgba(42, 33, 36, 0.06);
+      border: 1px solid var(--border);
+    }
+
+    .steps {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 24px;
+    }
+
+    .step-bar {
+      flex: 1;
+      height: 6px;
+      background: #efe5e8;
+      border-radius: 99px;
+      transition: background 0.3s ease;
+    }
+
+    .step-bar.active {
+      background: linear-gradient(90deg, var(--primary), var(--gold));
+    }
+
+    .step-section {
+      display: none;
+      animation: fadeIn 0.25s ease;
+    }
+
+    .step-section.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .step-title {
+      font-size: 18px;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    .step-subtitle {
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 18px;
+    }
+
+    .service-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .service-item {
+      border: 1.5px solid var(--border);
+      border-radius: 13px;
+      padding: 14px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .service-item:hover,
+    .service-item.selected {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .service-item.selected {
+      box-shadow: 0 0 0 2px rgba(197, 139, 121, 0.2);
+    }
+
+    .service-name {
+      font-weight: 600;
+      font-size: 15px;
+      margin-bottom: 2px;
+    }
+
+    .service-meta {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .service-price {
+      font-weight: 700;
+      font-size: 15px;
+      color: var(--primary-hover);
+      white-space: nowrap;
+      margin-left: 12px;
+    }
+
+    .form-group {
+      margin-bottom: 16px;
+    }
+
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    input, textarea {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1.5px solid var(--border);
+      border-radius: 11px;
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.2s;
+      background: #fff;
+      color: var(--text);
+    }
+
+    input:focus, textarea:focus {
+      border-color: var(--primary);
+    }
+
+    .time-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    @media (max-width: 480px) {
+      .time-grid { grid-template-columns: repeat(3, 1fr); }
+      .card { padding: 20px; }
+    }
+
+    .time-slot {
+      padding: 10px 6px;
+      text-align: center;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .time-slot:hover {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .time-slot.selected {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .summary-box {
+      background: var(--primary-soft);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      margin-bottom: 18px;
+      font-size: 13px;
+      line-height: 1.65;
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 10px;
+      margin-top: 22px;
+    }
+
+    .btn {
+      flex: 1;
+      padding: 13px 16px;
+      border-radius: 11px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      border: none;
+      transition: all 0.2s;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-primary:disabled {
+      background: #e7dfe2;
+      color: #9e9196;
+      cursor: not-allowed;
+    }
+
+    .btn-secondary {
+      background: #f3ecee;
+      color: var(--text);
+      flex: 0.45;
+    }
+
+    .success-box {
+      text-align: center;
+      padding: 12px 0;
+    }
+
+    .success-icon {
+      width: 60px;
+      height: 60px;
+      background: #dcfce7;
+      color: #16a34a;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      margin-bottom: 14px;
+    }
+
+    .btn-whatsapp {
+      display: inline-block;
+      margin-top: 16px;
+      background: #25d366;
+      color: #fff;
+      text-decoration: none;
+      padding: 12px 20px;
+      border-radius: 11px;
+      font-weight: 600;
+      font-size: 14px;
+    }
+
+    .footer {
+      text-align: center;
+      margin-top: 18px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="salon-header">
+      <img src="logo.png" alt="Nails by Tijana logo" class="salon-logo" />
+      <h1>Nails by Tijana</h1>
+      <p>Nail Artist &amp; Salon</p>
+    </div>
+
+    <div class="card">
+      <div class="steps">
+        <div class="step-bar active" id="bar-1"></div>
+        <div class="step-bar" id="bar-2"></div>
+        <div class="step-bar" id="bar-3"></div>
+      </div>
+
+      <form name="zakazivanje-nails-by-tijana" method="POST" data-netlify="true" netlify-honeypot="bot-field" id="booking-form">
+        <input type="hidden" name="form-name" value="zakazivanje-nails-by-tijana" />
+        <p style="display:none;"><label>Ne popunjavaj: <input name="bot-field" /></label></p>
+
+        <input type="hidden" name="Usluga" id="input-service" />
+        <input type="hidden" name="Cena" id="input-price" />
+        <input type="hidden" name="Datum" id="input-date" />
+        <input type="hidden" name="Vreme" id="input-time" />
+
+        <div class="step-section active" id="step-1">
+          <div class="step-title">1. Izaberi uslugu</div>
+          <div class="step-subtitle">Cenovnik se automatski osvežava iz tabele</div>
+          <div class="service-list" id="service-list"></div>
+          <div class="btn-row">
+            <button type="button" class="btn btn-primary" id="to-step-2" disabled>Nastavi na termin →</button>
+          </div>
+        </div>
+
+        <div class="step-section" id="step-2">
+          <div class="step-title">2. Izaberi datum i vreme</div>
+          <div class="step-subtitle">Odaberi dan i željeni termin</div>
+
+          <div class="form-group">
+            <label for="date-picker">Datum</label>
+            <input type="date" id="date-picker" required />
+          </div>
+
+          <div class="form-group">
+            <label>Vreme</label>
+            <div class="time-grid" id="time-grid">
+              <div class="time-slot">09:00</div>
+              <div class="time-slot">10:30</div>
+              <div class="time-slot">12:00</div>
+              <div class="time-slot">13:30</div>
+              <div class="time-slot">15:00</div>
+              <div class="time-slot">16:30</div>
+              <div class="time-slot">18:00</div>
+              <div class="time-slot">19:30</div>
+            </div>
+          </div>
+
+          <div class="btn-row">
+            <button type="button" class="btn btn-secondary" id="back-to-1">← Nazad</button>
+            <button type="button" class="btn btn-primary" id="to-step-3" disabled>Nastavi na podatke →</button>
+          </div>
+        </div>
+
+        <div class="step-section" id="step-3">
+          <div class="step-title">3. Tvoji podaci</div>
+          <div class="step-subtitle">Popuni podatke da potvrdimo tvoj termin</div>
+
+          <div class="summary-box" id="summary-box"></div>
+
+          <div class="form-group">
+            <label for="client-name">Ime i prezime *</label>
+            <input type="text" id="client-name" name="Ime i prezime" placeholder="npr. Ana Petrović" required />
+          </div>
+
+          <div class="form-group">
+            <label for="client-phone">Broj telefona *</label>
+            <input type="tel" id="client-phone" name="Telefon" placeholder="npr. 064 123 4567" required />
+          </div>
+
+          <div class="form-group">
+            <label for="client-note">Napomena (opciono)</label>
+            <textarea id="client-note" name="Napomena" rows="2" placeholder="Boja, dužina, skidanje starog gela..."></textarea>
+          </div>
+
+          <div class="btn-row">
+            <button type="button" class="btn btn-secondary" id="back-to-2">← Nazad</button>
+            <button type="submit" class="btn btn-primary" id="submit-btn">Zakaži termin</button>
+          </div>
+        </div>
+
+        <div class="step-section" id="step-4">
+          <div class="success-box">
+            <div class="success-icon">✓</div>
+            <div class="step-title">Zahtev za termin je poslat!</div>
+            <p class="step-subtitle" style="margin-top:8px;">
+              Tijana će ti potvrditi termin. Za najbržu potvrdu pošalji poruku na WhatsApp:
+            </p>
+            <a id="whatsapp-link" class="btn-whatsapp" target="_blank" rel="noopener">Pošalji potvrdu na WhatsApp</a>
+          </div>
+        </div>
+      </form>
+    </div>
+
+    <div class="footer">© 2026 Nails by Tijana</div>
+  </div>
+
+  <script>
+    // 1. Ubaci objavljeni CSV link iz Google Sheets-a (File -> Share -> Publish to web -> CSV)
+    const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vTWZi5nwqO1lLVgZP_m3oujoWmMQ3F3JzRBB7_RJ1vrpoyH68NvOtF7fK-ycWTMjN4X3RHxsICSfk_Q/pub?output=csv";
+    // 2. Tijanin WhatsApp broj (bez + i razmaka)
+    const WHATSAPP_NUMBER = "381645528661";
+
+    // Rezervni cenovnik dok ne povežeš Google Sheet
+    const FALLBACK_SERVICES = [
+      { name: "Gel lak (ruke)", duration: "60 min", price: "1.500 RSD", desc: "Uključeno skidanje starog laka" },
+      { name: "Ojačavanje prirodnih noktiju", duration: "75 min", price: "2.000 RSD", desc: "Baza u boji ili klasičan frenč" },
+      { name: "Izlivanje noktiju", duration: "120 min", price: "2.800 RSD", desc: "Šabloni i oblik po želji" },
+      { name: "Korekcija noktiju", duration: "90 min", price: "2.200 RSD", desc: "Dopuna i nova boja" }
+    ];
+
+    let selectedService = "";
+    let selectedPrice = "";
+    let selectedDate = "";
+    let selectedTime = "";
+
+    const serviceListEl = document.getElementById("service-list");
+    const toStep2 = document.getElementById("to-step-2");
+    const toStep3 = document.getElementById("to-step-3");
+    const datePicker = document.getElementById("date-picker");
+    datePicker.min = new Date().toISOString().split("T")[0];
+
+    function parseCSV(text) {
+      const rows = text.trim().split(/\r?\n/).slice(1);
+      return rows
+        .map(row => row.match(/(".*?"|[^",]+)(?=\s*,|\s*$)/g) || [])
+        .map(cols => cols.map(c => c.replace(/^"|"$/g, "").trim()))
+        .filter(cols => cols[0] && cols[2])
+        .map(([name, duration, price, desc]) => ({
+          name,
+          duration: duration || "60 min",
+          price,
+          desc: desc || ""
+        }));
+    }
+
+    function renderServices(services) {
+      serviceListEl.innerHTML = "";
+      services.forEach(srv => {
+        const item = document.createElement("div");
+        item.className = "service-item";
+        item.innerHTML = `
+          <div>
+            <div class="service-name">${srv.name}</div>
+            <div class="service-meta">Trajanje: ${srv.duration}${srv.desc ? " • " + srv.desc : ""}</div>
+          </div>
+          <div class="service-price">${srv.price}</div>
+        `;
+        item.addEventListener("click", () => {
+          document.querySelectorAll(".service-item").forEach(i => i.classList.remove("selected"));
+          item.classList.add("selected");
+          selectedService = srv.name;
+          selectedPrice = srv.price;
+          document.getElementById("input-service").value = selectedService;
+          document.getElementById("input-price").value = selectedPrice;
+          toStep2.disabled = false;
+        });
+        serviceListEl.appendChild(item);
+      });
+    }
+
+    async function loadServices() {
+      if (!SHEET_CSV_URL) {
+        renderServices(FALLBACK_SERVICES);
+        return;
+      }
+      try {
+        const res = await fetch(SHEET_CSV_URL);
+        const csv = await res.text();
+        const parsed = parseCSV(csv);
+        renderServices(parsed.length ? parsed : FALLBACK_SERVICES);
+      } catch {
+        renderServices(FALLBACK_SERVICES);
+      }
+    }
+
+    datePicker.addEventListener("change", () => {
+      selectedDate = datePicker.value;
+      document.getElementById("input-date").value = selectedDate;
+      toStep3.disabled = !(selectedDate && selectedTime);
+    });
+
+    document.querySelectorAll(".time-slot").forEach(slot => {
+      slot.addEventListener("click", () => {
+        document.querySelectorAll(".time-slot").forEach(s => s.classList.remove("selected"));
+        slot.classList.add("selected");
+        selectedTime = slot.textContent.trim();
+        document.getElementById("input-time").value = selectedTime;
+        toStep3.disabled = !(selectedDate && selectedTime);
+      });
+    });
+
+    function showStep(n) {
+      ["step-1", "step-2", "step-3", "step-4"].forEach((id, idx) => {
+        document.getElementById(id).classList.toggle("active", idx + 1 === n);
+      });
+      document.getElementById("bar-2").classList.toggle("active", n >= 2);
+      document.getElementById("bar-3").classList.toggle("active", n >= 3);
+      if (n === 3) {
+        document.getElementById("summary-box").innerHTML =
+          `<strong>Usluga:</strong> ${selectedService} (${selectedPrice})<br>` +
+          `<strong>Termin:</strong> ${selectedDate} u ${selectedTime}`;
+      }
+    }
+
+    toStep2.addEventListener("click", () => showStep(2));
+    document.getElementById("back-to-1").addEventListener("click", () => showStep(1));
+    toStep3.addEventListener("click", () => showStep(3));
+    document.getElementById("back-to-2").addEventListener("click", () => showStep(2));
+
+    document.getElementById("booking-form").addEventListener("submit", function (e) {
+      e.preventDefault();
+      const btn = document.getElementById("submit-btn");
+      btn.disabled = true;
+      btn.textContent = "Šaljem...";
+
+      const body = new URLSearchParams(new FormData(e.target)).toString();
+      fetch("/", {
+        method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body
+      })
+      .catch(() => {})
+      .finally(() => {
+        const name = document.getElementById("client-name").value;
+        const phone = document.getElementById("client-phone").value;
+        const note = document.getElementById("client-note").value;
+        const msg =
+          `Zdravo Tijana! Želim da zakažem termin:%0A` +
+          `• Usluga: ${selectedService} (${selectedPrice})%0A` +
+          `• Datum: ${selectedDate}%0A` +
+          `• Vreme: ${selectedTime}%0A` +
+          `• Ime: ${name}%0A` +
+          `• Telefon: ${phone}` +
+          (note ? `%0A• Napomena: ${note}` : "");
+
+        document.getElementById("whatsapp-link").href = `https://wa.me/${WHATSAPP_NUMBER}?text=${msg}`;
+        showStep(4);
+      });
+    });
+
+    loadServices();
+  </script>
+</body>
+</html>
